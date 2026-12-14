@@ -25,10 +25,12 @@
   "homepage": "https://github.com/Philip-Hon-GIT/civil-design-tool#readme",
   "dependencies": {
     "@giro3d/giro3d": "^2.0.7",
+    "@thatopen/fragments": "3.3.7",
     "laz-perf": "^0.0.7",
     "ol": "~10.8.0",
     "proj4": "^2.23.0",
-    "three": "^0.180.0"
+    "three": "^0.180.0",
+    "web-ifc": "0.0.75"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
