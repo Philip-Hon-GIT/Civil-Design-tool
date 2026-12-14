@@ -15,7 +15,8 @@ import { mountAlignmentPanel } from './ui/alignmentPanel';
 import { ProfileView } from './ui/profileView';
 import { AlignmentView } from './viewer/alignmentView';
 import { createViewer } from './viewer/createViewer';
-import { addTerrainFile, type AddedTerrain } from './viewer/terrainImport';
+import { addTerrainFile } from './viewer/terrainImport';
+import { IfcModels, type IfcProperty } from './viewer/ifcModels';
 import './style.css';
 
 const target = document.querySelector<HTMLDivElement>('#viewer');
@@ -171,7 +172,13 @@ function showStatus(text: string, isError = false) {
   status.classList.toggle('error', isError);
 }
 
-function addToList(entry: AddedTerrain) {
+interface ListEntry {
+  name: string;
+  setVisible(visible: boolean): void;
+  remove(): void;
+}
+
+function addToList(listEl: HTMLUListElement | null, entry: ListEntry, title: string) {
   const li = document.createElement('li');
   const box = document.createElement('input');
   box.type = 'checkbox';
@@ -179,7 +186,7 @@ function addToList(entry: AddedTerrain) {
   box.addEventListener('change', () => entry.setVisible(box.checked));
   const label = document.createElement('span');
   label.textContent = entry.name;
-  label.title = `${entry.kind.toUpperCase()} · ${entry.name}`;
+  label.title = title;
   const del = document.createElement('button');
   del.textContent = '×';
   del.title = 'Remove';
@@ -188,15 +195,19 @@ function addToList(entry: AddedTerrain) {
     li.remove();
   });
   li.append(box, label, del);
-  list?.append(li);
+  listEl?.append(li);
 }
 
 async function importFiles(files: Iterable<File>) {
   for (const file of files) {
+    if (file.name.toLowerCase().endsWith('.ifc')) {
+      await importIfc(file);
+      continue;
+    }
     showStatus(`Loading ${file.name}…`);
     try {
       const entries = await addTerrainFile({ instance, map, crs }, file);
-      entries.forEach(addToList);
+      entries.forEach((e) => addToList(list, e, `${e.kind.toUpperCase()} · ${e.name}`));
       showStatus(`Added ${file.name}`);
     } catch (err) {
       showStatus(err instanceof Error ? err.message : String(err), true);
@@ -218,6 +229,57 @@ target.addEventListener('drop', (e) => {
   e.preventDefault();
   target.classList.remove('dropping');
   if (e.dataTransfer?.files) void importFiles(Array.from(e.dataTransfer.files));
+});
+
+// --- IFC models (That Open Engine, loaded on first use) and object properties ---
+const ifcModels = new IfcModels(instance, area.center);
+const ifcList = document.querySelector<HTMLUListElement>('#ifc-list');
+const ifcInput = document.querySelector<HTMLInputElement>('#ifc-file');
+const propsPanel = document.querySelector<HTMLDivElement>('#ifc-properties');
+
+async function importIfc(file: File) {
+  showStatus(`Loading ${file.name}…`);
+  try {
+    addToList(ifcList, await ifcModels.add(file), `IFC · ${file.name}`);
+    showStatus(`Added ${file.name}`);
+  } catch (err) {
+    showStatus(err instanceof Error ? err.message : String(err), true);
+  }
+}
+
+function showProperties(rows: IfcProperty[] | null) {
+  if (!propsPanel) return;
+  propsPanel.hidden = !rows;
+  propsPanel.replaceChildren();
+  let table: HTMLTableElement | null = null;
+  let group = '';
+  for (const r of rows ?? []) {
+    if (!table || r.group !== group) {
+      group = r.group;
+      const h = document.createElement('h3');
+      h.textContent = group;
+      table = document.createElement('table');
+      propsPanel.append(h, table);
+    }
+    const tr = table.insertRow();
+    tr.insertCell().textContent = r.name;
+    tr.insertCell().textContent = r.value;
+  }
+}
+
+document.querySelector('#add-ifc')?.addEventListener('click', () => ifcInput?.click());
+ifcInput?.addEventListener('change', () => {
+  if (ifcInput.files) void importFiles(Array.from(ifcInput.files));
+  ifcInput.value = '';
+});
+// A click (not a drag) outside alignment drawing picks an IFC object.
+let downAt: [number, number] | null = null;
+target.addEventListener('pointerdown', (e) => (downAt = [e.clientX, e.clientY]));
+target.addEventListener('pointerup', (e) => {
+  if (!downAt || alignmentView.isDrawing() || propsPanel?.contains(e.target as Node)) return;
+  const moved = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]);
+  downAt = null;
+  if (moved < 4) void ifcModels.pick(e.clientX, e.clientY).then(showProperties);
 });
 
 /** Sample the loaded terrain on a grid around the corridor, for the IFC terrain surface. */

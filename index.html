@@ -26,11 +26,18 @@
         <aside>
           <h2>Terrain</h2>
           <p class="base">Kartverket DTM 1 m (base)</p>
-          <ul id="terrain-list"></ul>
-          <button id="add-terrain">+ Add terrain</button>
+          <ul id="terrain-list" class="file-list"></ul>
+          <button id="add-terrain" class="add-button">+ Add terrain</button>
           <input id="terrain-file" type="file" multiple hidden />
           <p class="hint">GeoTIFF, LAS/LAZ, LandXML, SOSI or DXF. Or drop files on the 3D view.</p>
           <p class="hint">Files stay on your computer; nothing is uploaded.</p>
+          <section id="ifc-section">
+            <h2>IFC models</h2>
+            <ul id="ifc-list" class="file-list"></ul>
+            <button id="add-ifc" class="add-button">+ Add IFC model</button>
+            <input id="ifc-file" type="file" accept=".ifc" multiple hidden />
+            <p class="hint">Click an object in 3D to see its properties.</p>
+          </section>
           <section id="overlay-section">
             <h2>Map layers</h2>
             <div id="overlays"></div>
@@ -40,7 +47,7 @@
           <section id="template-panel"></section>
         </aside>
         <div id="workspace">
-          <div id="viewer"></div>
+          <div id="viewer"><div id="ifc-properties" hidden></div></div>
           <div id="bottom">
             <div id="profile"></div>
             <div id="section"></div>

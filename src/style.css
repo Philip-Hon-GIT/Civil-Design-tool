@@ -58,31 +58,31 @@ aside h2 {
   margin: 0 0 6px;
   color: #c9d1dc;
 }
-#terrain-list {
+.file-list {
   list-style: none;
   padding: 0;
   margin: 0 0 10px;
 }
-#terrain-list li {
+.file-list li {
   display: flex;
   align-items: center;
   gap: 6px;
   padding: 3px 0;
 }
-#terrain-list span {
+.file-list span {
   flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-#terrain-list button {
+.file-list button {
   background: none;
   border: none;
   color: #9aa4b2;
   cursor: pointer;
   font-size: 15px;
 }
-#add-terrain {
+.add-button {
   width: 100%;
   padding: 7px;
   background: #2f6fde;
@@ -343,4 +343,38 @@ label.check {
 label.overlay {
   display: block;
   margin: 4px 0;
+}
+#ifc-section {
+  margin-top: 14px;
+}
+#ifc-properties {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 10;
+  width: 280px;
+  max-height: 60%;
+  overflow: auto;
+  padding: 8px 10px;
+  background: rgba(30, 37, 48, 0.92);
+  border-radius: 4px;
+  font-size: 12px;
+}
+#ifc-properties h3 {
+  margin: 8px 0 2px;
+  font-size: 12px;
+  color: #9aa4b2;
+}
+#ifc-properties table {
+  width: 100%;
+  border-collapse: collapse;
+}
+#ifc-properties td {
+  padding: 1px 4px 1px 0;
+  vertical-align: top;
+  word-break: break-word;
+}
+#ifc-properties td:first-child {
+  color: #c9d1dc;
+  width: 45%;
 }
